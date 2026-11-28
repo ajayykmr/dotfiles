@@ -165,13 +165,32 @@ chezmoi execute-template < "$(chezmoi source-path)/.chezmoiscripts/run_onchange_
 
 ### Manual steps
 
-Wallpapers (desktop, lock screen and login screen) and the panel layout aren't synced: Plasma stores panels per screen, with internal
-IDs. On each screen:
+Wallpapers (desktop, lock screen and login screen) aren't synced.
 
-- Top bar: application launcher, global menu, clock in the center, system tray
+### Panels
+
+Plasma stores panels per screen, with internal IDs, so the config file isn't synced. The
+layout is a Plasma layout template instead,
+`home/dot_local/private_share/plasma/layout-templates/dotfiles.topBarAndDock`:
+
+- Top bar: application launcher, global menu, clock in the center, system tray (with the
+  tray's shown and hidden items)
 - Bottom dock: floating, translucent, visibility "Dodge windows", icon-only task manager
 
-For another monitor, use "Clone Panel" in the panel's Edit Mode.
+To set up every screen, replacing the panels on it:
+
+```
+plasma-panels-apply
+```
+
+It saves the current panel config to `~/.cache/dotfiles/panels-<time>/` first, and turns on
+the tray's battery percentage, which needs a plasmashell restart. For one new monitor, use
+Edit Mode > Add Panel > "Top Bar and Dock" on it instead: that adds both panels but leaves
+the battery percentage off.
+
+To change the layout, edit the template's `contents/layout.js` and run
+`chezmoi apply ~/.local/share/plasma/layout-templates` and `plasma-panels-apply`. Changes made
+in Edit Mode aren't saved back.
 
 ## Dual boot
 

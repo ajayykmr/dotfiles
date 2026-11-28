@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/LayoutTemplate",
+    "KPlugin": {
+        "Description": "Top bar with launcher, global menu, centered clock and system tray, plus a floating bottom dock",
+        "Id": "dotfiles.topBarAndDock",
+        "Name": "Top Bar and Dock"
+    },
+    "X-Plasma-ContainmentCategories": [
+        "panel"
+    ],
+    "X-Plasma-Shell": "plasmashell"
+}

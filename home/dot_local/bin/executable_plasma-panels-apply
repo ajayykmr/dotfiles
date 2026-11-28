@@ -1,0 +1,134 @@
+#!/bin/bash
+# Managed by chezmoi: edit home/dot_local/bin/executable_plasma-panels-apply in the dotfiles repo, not ~/.local/bin.
+set -euo pipefail
+
+VERSION=1.0.0
+TEMPLATE_ID=dotfiles.topBarAndDock
+prog=${0##*/}
+
+usage() {
+    cat <<EOF
+Usage: $prog [OPTION]...
+Replace the panels on every screen with the "Top Bar and Dock" layout template.
+
+Removes all current Plasma panels, then adds the template's top bar and dock to
+each screen. On a machine with a battery, it then restarts plasmashell to turn on
+the tray's battery percentage. The current panel config is saved first to
+\${XDG_CACHE_HOME:-~/.cache}/dotfiles/panels-<time>/. Run it inside a Plasma session.
+
+Options:
+  -n, --dry-run   show the panels that would be replaced, change nothing
+  -f, --force     don't ask for confirmation
+      --no-input  never prompt; without --force, exit instead of asking
+  -h, --help      show this help and exit
+      --version   show the version and exit
+
+Exit status: 0 on success, 1 on failure, 2 on invalid usage or when
+confirmation is needed and no prompt is possible.
+
+Template: \${XDG_DATA_HOME:-~/.local/share}/plasma/layout-templates/$TEMPLATE_ID
+EOF
+}
+
+die() { echo "$prog: $1" >&2; exit "${2:-1}"; }
+
+dry_run=0 force=0 no_input=0
+opts=$(getopt -n "$prog" -o nfh -l dry-run,force,no-input,help,version -- "$@") || {
+    echo "Try '$prog --help' for more information." >&2
+    exit 2
+}
+eval set -- "$opts"
+while true; do
+    case $1 in
+        -n | --dry-run) dry_run=1 ;;
+        -f | --force) force=1 ;;
+        --no-input) no_input=1 ;;
+        -h | --help) usage; exit 0 ;;
+        --version) echo "$prog $VERSION"; exit 0 ;;
+        --) shift; break ;;
+    esac
+    shift
+done
+[ $# -eq 0 ] || die "unexpected argument: $1 (try '$prog --help')" 2
+
+template=${XDG_DATA_HOME:-$HOME/.local/share}/plasma/layout-templates/$TEMPLATE_ID/contents/layout.js
+[ -f "$template" ] || die "layout template not found: $template"
+
+plasma() {
+    busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$1" |
+        sed -E 's/^s "(.*)"$/\1/; s/\\n/\n/g'
+}
+
+list_panels='print(panels().map(function (p) {
+    return "screen " + p.screen + " " + p.location + ": " +
+        p.widgets().map(function (w) { return w.type; }).join(", ");
+}).join("\n"))'
+
+screens=$(plasma 'print(screenCount)') || die "can't reach plasmashell over D-Bus: run this inside a Plasma session"
+
+echo "Current panels ($screens screens):"
+plasma "$list_panels"
+
+if [ "$dry_run" -eq 1 ]; then
+    echo "Dry run: would replace these with a top bar and dock on each of the $screens screens."
+    exit 0
+fi
+
+if [ "$force" -eq 0 ]; then
+    if [ "$no_input" -eq 1 ] || [ ! -t 0 ]; then
+        die "replacing panels needs confirmation: pass --force to skip it" 2
+    fi
+    read -r -p "Replace them with a top bar and dock on each of the $screens screens? [y/N] " answer
+    case $answer in
+        [yY] | [yY][eE][sS]) ;;
+        *) echo "Nothing changed."; exit 0 ;;
+    esac
+fi
+
+backup=${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/panels-$(date +%Y-%m-%d_%H%M%S)
+mkdir -p "$backup"
+cp -p "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" "$HOME/.config/plasmashellrc" "$backup/"
+echo "Saved the current panel config to $backup"
+
+plasma 'panels().forEach(function (p) { p.remove(); })' >/dev/null
+for ((s = 0; s < screens; s++)); do
+    plasma "var targetScreen = $s;
+$(cat "$template")" >/dev/null
+done
+
+# The battery's "Show percentage" lives inside the tray, which creates its
+# widgets after the template script ends and names them in the config file only
+# when plasmashell saves. So stop plasmashell (it saves on exit), set the key in
+# the saved file, and start it again.
+if [ "$(plasma 'print(hasBattery)')" = true ]; then
+    appletsrc=$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc
+    # Never leave the desktop without plasmashell, even if a step below fails.
+    trap 'systemctl --user start plasma-plasmashell.service' EXIT
+    systemctl --user stop plasma-plasmashell.service
+    batteries=0
+    while IFS= read -r group; do
+        IFS=' ' read -ra parts <<< "${group//[\[\]]/ }"
+        args=()
+        for part in "${parts[@]}"; do args+=(--group "$part"); done
+        kwriteconfig6 --file "$appletsrc" "${args[@]}" --group Configuration --group General --key showPercentage true
+        batteries=$((batteries + 1))
+    done < <(awk '
+        /^\[Containments\]\[[0-9]+\]\[Applets\]\[[0-9]+\]\[Applets\]\[[0-9]+\]$/ { group = $0; next }
+        /^\[/ { group = ""; next }
+        group != "" && $0 == "plugin=org.kde.plasma.battery" { print group }
+    ' "$appletsrc")
+    systemctl --user start plasma-plasmashell.service
+    trap - EXIT
+    for ((try = 0; try < 40; try++)); do
+        plasma 'print("")' >/dev/null 2>&1 && break
+        sleep 0.5
+    done
+    if [ "$batteries" -eq 0 ]; then
+        echo "$prog: no battery widget found in the trays: battery percentage not set" >&2
+    else
+        echo "Turned on battery percentage in $batteries trays (restarted plasmashell)"
+    fi
+fi
+
+echo "New panels:"
+plasma "$list_panels"

@@ -2,4 +2,7 @@
 {{- if ne .chezmoi.os "linux" }}
 # Konsole (KDE) color scheme: Linux only
 .local/share/konsole
+# Plasma panel layout template and the command that applies it: Linux only
+.local/share/plasma/layout-templates
+.local/bin/plasma-panels-apply
 {{- end }}
