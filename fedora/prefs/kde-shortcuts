@@ -1,0 +1,14 @@
+# KDE global shortcuts synced by this repo, tab-separated:
+#   <component> <action> <shortcut> [<shortcut>...]
+#   component, action  the unique names from ~/.config/kglobalshortcutsrc ([group] and key)
+#   shortcut           Qt portable text, modifiers in the order Meta+Ctrl+Alt+Shift; "none"
+#                      for no shortcut. A line replaces all of the action's shortcuts.
+# Set and read over D-Bus by scripts/kde-shortcuts.py, run by the same apply script and
+# re-add hook as fedora/prefs/kde. KWin rewrites kglobalshortcutsrc from memory, so the
+# file can't be edited directly.
+
+# Meta+Tab (also the mouse extra button, see kcminputrc in fedora/prefs/kde) opens
+# Overview instead of cycling windows; Meta+Return maximizes
+kwin	Overview	Meta+Tab
+kwin	Walk Through Windows	Alt+Tab
+kwin	Window Maximize	Meta+Return	Meta+PgUp

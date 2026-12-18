@@ -1,6 +1,7 @@
 #!/bin/sh
 # KDE -> repo: save the current values of the settings listed in
-# fedora/prefs/kde and fedora/prefs/konsole-shortcuts back into those files.
+# fedora/prefs/kde and fedora/prefs/konsole-shortcuts back into those files,
+# and the global shortcuts in fedora/prefs/kde-shortcuts (scripts/kde-shortcuts.py).
 # Runs automatically after `chezmoi re-add` on Linux (hook in
 # home/.chezmoi.toml.tmpl); can also be run by hand. Commit the result.
 #
@@ -144,3 +145,13 @@ with open(snapshot_path, "w", encoding="utf-8") as f:
     for k, v in sorted(snapshot.items()):
         f.write("\t".join([*k, v]) + "\n")
 EOF
+
+# Global shortcuts (fedora/prefs/kde-shortcuts) are read over D-Bus, so they
+# need a running Plasma session. Without one (exit 3, e.g. over SSH) skip them.
+rc=0
+python3 -I "$repo/scripts/kde-shortcuts.py" save "$repo/fedora/prefs/kde-shortcuts" || rc=$?
+case $rc in
+  0) ;;
+  3) echo "kde-shortcuts: global shortcuts not saved: no Plasma session" >&2 ;;
+  *) exit "$rc" ;;
+esac

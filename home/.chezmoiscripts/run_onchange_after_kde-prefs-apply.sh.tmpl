@@ -9,6 +9,9 @@
 {{- $prefs := joinPath .chezmoi.workingTree "fedora/prefs" }}
 # kde {{ include (joinPath $prefs "kde") | sha256sum }}
 # konsole-shortcuts {{ include (joinPath $prefs "konsole-shortcuts") | sha256sum }}
+# kde-shortcuts {{ include (joinPath $prefs "kde-shortcuts") | sha256sum }}
+{{- $shortcuts := joinPath .chezmoi.workingTree "scripts/kde-shortcuts.py" }}
+# kde-shortcuts.py {{ include $shortcuts | sha256sum }}
 set -euo pipefail
 
 prefs={{ $prefs | quote }}
@@ -139,12 +142,23 @@ for ui, actions in wanted.items():
         f.write(text)
 EOF
 
-# 6. Let KWin reload its settings now; the rest applies at the next login.
+# 6. Global shortcuts (fedora/prefs/kde-shortcuts), set over D-Bus. They take
+#    effect at once. A failure doesn't stop the other steps, but fails the
+#    script at the end so that the next apply tries again.
+shortcuts_failed=0
+python3 -I {{ $shortcuts | quote }} apply "$prefs/kde-shortcuts" || shortcuts_failed=1
+
+# 7. Let KWin reload its settings now; the rest applies at the next login.
 qdbus-qt6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
 
 if (( laf_missing )); then
   echo "KDE settings applied, except the global theme $laf: it isn't installed" \
     "(see kde-themes-install above). The next chezmoi apply tries again." >&2
+  exit 1
+fi
+if (( shortcuts_failed )); then
+  echo "KDE settings applied, except some global shortcuts (see the errors above)." \
+    "The next chezmoi apply tries again." >&2
   exit 1
 fi
 echo "KDE settings applied. Log out and back in for all of them to take effect."

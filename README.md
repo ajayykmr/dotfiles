@@ -139,6 +139,12 @@ Theme colors, window decoration and cursors come from the Layan global theme, so
 listed. `fedora/prefs/konsole-shortcuts` does the same for Konsole shortcuts, which Konsole
 keeps in XML files instead of KDE config files.
 
+`fedora/prefs/kde-shortcuts` lists global shortcuts, one action per line:
+`<component> <action> <shortcut>...`, tab-separated, with the names from
+`~/.config/kglobalshortcutsrc`. KWin rewrites that file from memory, so
+`scripts/kde-shortcuts.py` sets and reads the shortcuts over D-Bus instead. Saving them needs
+a running Plasma session; `re-add` over SSH skips them.
+
 - **Change a listed setting** in System Settings or Konsole, then `chezmoi re-add`: the new
   value is saved into `fedora/prefs/` (`scripts/kde-prefs-re-add.sh`).
 - **Sync a new setting** by adding its line. `re-add` also prints the settings that changed
@@ -296,7 +302,7 @@ macos/
 fedora/
   packages, flatpaks, rpms    dnf packages, Flathub apps, vendor RPMs
   repos/                      vendor .repo files, COPRs
-  prefs/                      KDE settings and Konsole shortcuts
+  prefs/                      KDE settings, global and Konsole shortcuts
 windows/                      bootfedora.bat, run from Windows (clone the repo there)
 scripts/                      re-add hooks: settings, machine -> repo
 ```

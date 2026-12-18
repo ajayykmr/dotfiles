@@ -16,7 +16,7 @@ kdeglobals	[General]	XftHintStyle	hintfull
 kdeglobals	[General]	XftSubPixel	rgb
 kdeglobals	[Icons]	Theme	Tela-dark
 kdeglobals	[KFileDialog Settings]	Show hidden files	true
-kdeglobals	[KFileDialog Settings]	View Style	Simple
+kdeglobals	[KFileDialog Settings]	Sort by	Date
 
 # Default browser for links opened from other apps
 mimeapps.list	[Default Applications]	text/html	brave-browser.desktop
@@ -47,6 +47,7 @@ kwinrc	[Effect-blur]	NoiseStrength	1
 kwinrc	[Effect-overview]	BorderActivate	9
 kwinrc	[ElectricBorders]	BottomRight	ShowDesktop
 kwinrc	[NightColor]	Active	true
+kwinrc	[NightColor]	DayTemperature	6000
 kwinrc	[TabBox]	LayoutName	thumbnail_grid
 kwinrc	[TabBox]	ActivitiesMode	0
 kwinrc	[TabBox]	DesktopMode	0
@@ -54,22 +55,18 @@ kwinrc	[TabBox]	ShowDesktopMode	1
 kwinrc	[EdgeBarrier]	EdgeBarrier	0
 
 # Power: closing the lid only turns off the laptop screen (LidAction 64; it turns
-# back on when the lid opens), no auto-suspend, dim/off timers, profiles
+# back on when the lid opens), no auto-suspend, dim/off timers
 powerdevilrc	[AC][SuspendAndShutdown]	LidAction	64
 powerdevilrc	[AC][SuspendAndShutdown]	AutoSuspendAction	0
-powerdevilrc	[AC][Performance]	PowerProfile	balanced
-powerdevilrc	[AC][Keyboard]	KeyboardBrightness	52
 powerdevilrc	[Battery][SuspendAndShutdown]	LidAction	64
 powerdevilrc	[Battery][SuspendAndShutdown]	AutoSuspendAction	0
 powerdevilrc	[Battery][Display]	DimDisplayIdleTimeoutSec	300
 powerdevilrc	[Battery][Display]	TurnOffDisplayIdleTimeoutSec	600
-powerdevilrc	[Battery][Performance]	PowerProfile	power-saver
 powerdevilrc	[LowBattery][SuspendAndShutdown]	LidAction	64
 powerdevilrc	[LowBattery][SuspendAndShutdown]	AutoSuspendAction	0
 powerdevilrc	[LowBattery][Display]	DimDisplayIdleTimeoutSec	300
 powerdevilrc	[LowBattery][Display]	TurnOffDisplayIdleTimeoutSec	600
 powerdevilrc	[LowBattery][Display]	UseProfileSpecificDisplayBrightness	false
-powerdevilrc	[LowBattery][Performance]	PowerProfile	power-saver
 powerdevilrc	[BatteryManagement]	BatteryLowLevel	25
 powerdevilrc	[BatteryManagement]	BatteryCriticalLevel	10
 
@@ -123,8 +120,8 @@ plasmanotifyrc	[Jobs]	PermanentPopups	false
 
 # Dolphin
 dolphinrc	[General]	AutoExpandFolders	true
-dolphinrc	[IconsMode]	PreviewSize	176
 dolphinrc	[Notification Messages]	ConfirmRenameFileType	false
+dolphinrc	[Toolbar mainToolBar]	ToolButtonStyle	(default)
 
 # KRunner
 krunnerrc	[General]	FreeFloating	true
