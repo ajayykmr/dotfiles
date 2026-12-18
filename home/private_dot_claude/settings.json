@@ -33,7 +33,7 @@
       }
     ]
   },
-  "model": "sonnet",
+  "model": "opus",
   "enabledPlugins": {
     "mattpocock-skills@claude-plugins-official": true,
     "skill-creator@claude-plugins-official": true,
