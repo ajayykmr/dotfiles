@@ -3,6 +3,6 @@
 # Konsole (KDE) color scheme: Linux only
 .local/share/konsole
 # Plasma panel layout template and the command that applies it: Linux only
-.local/share/plasma/layout-templates
+.local/share/plasma
 .local/bin/plasma-panels-apply
 {{- end }}
