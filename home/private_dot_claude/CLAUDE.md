@@ -5,7 +5,7 @@
 - Write replies and documents tight: say each thing once, and cut framing, restatement and connective padding. Keep the specifics, numbers and evidence.
 - Change only what the task needs. Raise adjacent improvements as suggestions instead of bundling them in, and leave files from earlier, finished steps alone. "Review and fix" means fix defects only (wrong, contradictory, ambiguous or broken content); list anything new as a suggestion.
 - When reviewing a document or code, report what is wrong. Mention a simplification only if it would mislead a reader.
-- In step-by-step work, finish and report the current step, then stop until I say to continue.
+- When I ask to study a topic or complete a task step by step, take one step at a time: finish and explain or report it, then stop until I say to continue.
 - Before deleting, uninstalling or changing my skills, plugins, settings or files beyond what the task names, list exactly what will change and wait for my yes. A general request like "clean up" is not approval for individual deletions. Back up what you remove.
 - Before building a script, tool or config, look for an existing one: the repo's own tooling, installed skills and plugins, built-in features. Prefer maintained defaults over custom things I would have to maintain.
 - Recommend plugins, skills and MCP servers only from Anthropic or from highly trusted authors' own marketplaces. Anything else is a case-by-case recommendation that names its source.
